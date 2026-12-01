@@ -162,10 +162,16 @@ function takt() {
   requestAnimationFrame(takt);
 }
 
-addEventListener("resize", baue);
+// Bei Größenänderung nur die Blasengröße anpassen – das Layout rechnet takt() jedes Bild neu,
+// die Buttons bleiben bestehen (Markierungen und offene Karte bleiben erhalten).
+addEventListener("resize", () => document.documentElement.style.setProperty("--pb", masse().pb + "px"));
+let ladefehler = false;
 fetch("/api/produkte").then((r) => r.json()).then((d) => { produkte = Array.isArray(d) ? d : []; })
-  .catch(() => { produkte = []; })
-  .finally(() => { baue(); takt(); });
+  .catch(() => { produkte = []; ladefehler = true; })
+  .finally(() => {
+    baue(); takt();
+    if (!produkte.length) $("#hinweis").textContent = ladefehler ? "Produkte konnten nicht geladen werden." : "Noch keine Produkte zum Kaufen verfügbar.";
+  });
 </script>
 </body>
 </html>
