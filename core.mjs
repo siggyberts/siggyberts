@@ -76,14 +76,15 @@ export function baueServer() {
         name: z.string().min(1).max(MAX.name).describe(`Name des Produkts, höchstens ${MAX.name} Zeichen`),
         beschreibung: z.string().min(1).max(MAX.beschreibung).describe(`Was das Produkt ist und bietet, höchstens ${MAX.beschreibung} Zeichen`),
         zielgruppe: z.string().min(1).max(MAX.zielgruppe).describe(`Für wen das Produkt gedacht ist, höchstens ${MAX.zielgruppe} Zeichen`),
-        preis: z.number().nullable().optional().describe("Preis in Euro als Zahl, oder null/weglassen, wenn noch offen"),
+        preis: z.number().nullable().optional().describe("Preis als Zahl, oder null/weglassen, wenn noch offen"),
+        waehrung: z.string().regex(/^[A-Z]{3}$/).optional().describe("Währung als 3-Buchstaben-Code, z.B. 'EUR' (Standard)"),
         link: z.string().max(MAX.link).optional().describe(`Verkaufslink, z.B. Amazon, höchstens ${MAX.link} Zeichen`),
       },
     },
-    async ({ id, name, beschreibung, zielgruppe, preis, link }) => {
+    async ({ id, name, beschreibung, zielgruppe, preis, waehrung, link }) => {
       const { pfad, produkte } = await laden();
       if (produkte.some((p) => p.id === id)) return fehler(`id '${id}' existiert schon.`);
-      const neu = { id, name, beschreibung, zielgruppe, preis: preis ?? null, link: link ?? "", status: "nicht_verkaufen" };
+      const neu = { id, name, beschreibung, zielgruppe, preis: preis ?? null, waehrung: waehrung ?? "EUR", link: link ?? "", status: "nicht_verkaufen" };
       produkte.push(neu);
       try {
         await writeFile(pfad, JSON.stringify(produkte, null, 2) + "\n", "utf8");

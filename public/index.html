@@ -95,7 +95,12 @@ function lege(ring, grad, radius) {
 function oeffne(p, el) {
   document.querySelectorAll(".produkt.aktiv").forEach((e) => e.classList.remove("aktiv"));
   el.classList.add("aktiv");
-  const preis = typeof p.preis === "number" ? `<p>Preis: ${p.preis.toFixed(2).replace(".", ",")} €</p>` : "";
+  let preis = "";
+  if (typeof p.preis === "number") {
+    try {
+      preis = `<p>Preis: ${new Intl.NumberFormat("de-DE", { style: "currency", currency: p.waehrung || "EUR" }).format(p.preis)}</p>`;
+    } catch { preis = `<p>Preis: ${p.preis.toFixed(2).replace(".", ",")} ${p.waehrung || ""}</p>`; }
+  }
   const echt = /^https?:\/\//i.test(p.link || "");
   karte.innerHTML = `<button class="zu" aria-label="Schließen">×</button><h2></h2><p class="b"></p><p class="z"></p>${preis}`;
   karte.querySelector("h2").textContent = p.name;
