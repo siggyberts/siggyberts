@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYBS Produkte</title>
+<style>
+  :root { --bg:#0f1115; --fg:#f2f2f2; --muted:#9aa0aa; --akzent:#ffb703; --karte:#1b1f27; --rand:#2e3440; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f6f4ef; --fg:#1d1d1f; --muted:#666b75; --akzent:#d97706; --karte:#ffffff; --rand:#ddd8cc; }
+  }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; }
+  body { background:var(--bg); color:var(--fg); font:16px/1.4 system-ui,sans-serif; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #buehne { position:fixed; inset:0; display:grid; place-items:center; }
+  .ring { position:absolute; left:50%; top:50%; width:0; height:0; transition:opacity .5s ease; }
+  .ring.aus { opacity:0; pointer-events:none; }
+  .ring.aus .item { transform:translate(-50%,-50%) scale(.2) !important; }
+  .item { position:absolute; left:0; top:0; transform:translate(-50%,-50%); transition:transform .5s ease, background .2s;
+          border:1px solid var(--rand); background:var(--karte); color:var(--fg); border-radius:999px; cursor:pointer;
+          font:inherit; text-align:center; display:grid; place-items:center; padding:.4rem .7rem; user-select:none; }
+  .item:hover, .item:focus-visible { border-color:var(--akzent); outline:none; }
+  .item.aktiv { border-color:var(--akzent); background:var(--akzent); color:#111; }
+  .produkt { width:var(--pb); height:var(--pb); padding:.5rem; font-size:.85rem; line-height:1.15; }
+  .menue { font-size:.9rem; }
+  #mitte { position:absolute; width:84px; height:84px; border-radius:50%; border:2px solid var(--akzent); background:var(--karte);
+           color:var(--fg); font:600 .85rem system-ui; cursor:pointer; z-index:2; }
+  #mitte:hover, #mitte:focus-visible { background:var(--akzent); color:#111; outline:none; }
+  #karte { position:fixed; left:50%; bottom:1.2rem; transform:translate(-50%,20px); width:min(92vw,420px); opacity:0; pointer-events:none;
+           background:var(--karte); border:1px solid var(--rand); border-radius:16px; padding:1rem 1.2rem; transition:.4s ease; touch-action:auto; }
+  #karte.offen { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+  #karte h2 { margin:0 0 .3rem; font-size:1.1rem; }
+  #karte p { margin:.2rem 0; color:var(--muted); }
+  #karte a { display:inline-block; margin-top:.6rem; padding:.45rem .9rem; border-radius:999px; background:var(--akzent); color:#111; text-decoration:none; font-weight:600; }
+  #karte .zu { position:absolute; top:.5rem; right:.7rem; background:none; border:0; color:var(--muted); font-size:1.2rem; cursor:pointer; }
+  #hinweis { position:fixed; top:.8rem; left:0; right:0; text-align:center; color:var(--muted); font-size:.85rem; }
+  @media (prefers-reduced-motion: reduce) { .ring, .item, #karte { transition:none; } }
+</style>
+</head>
+<body>
+<div id="buehne">
+  <div id="ringMenue" class="ring"></div>
+  <div id="ringProdukte" class="ring"></div>
+  <button id="mitte" aria-expanded="true">Menü</button>
+</div>
+<div id="hinweis">Ring ziehen, scrollen oder ←/→ zum Drehen · Mitte tippt Ein-/Ausblenden</div>
+<div id="karte" role="dialog" aria-live="polite"></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const ringM = $("#ringMenue"), ringP = $("#ringProdukte"), mitte = $("#mitte"), karte = $("#karte");
+let produkte = [];
+const winkel = { m: 0, p: 0 };           // aktuelle Drehung in Grad
+const ziel = { m: 0, p: 0 };             // Zieldrehung (sanftes Nachlaufen)
+let sichtbar = true, auto = false, aktivRing = "p";
+
+const menue = [
+  { name: "Produkte", tat: () => zeigeRing(true) },
+  { name: "Auto-Drehen", tat: (el) => { auto = !auto; el.classList.toggle("aktiv", auto); } },
+  { name: "Ausblenden", tat: () => umschalten(false) },
+];
+
+function masse() {
+  const k = Math.min(innerWidth, innerHeight);
+  return { rm: k * 0.17, rp: k * 0.36, pb: Math.max(64, Math.min(110, k * 0.17)) };
+}
+
+function baue() {
+  const { pb } = masse();
+  document.documentElement.style.setProperty("--pb", pb + "px");
+  ringM.innerHTML = ""; ringP.innerHTML = "";
+  menue.forEach((m) => {
+    const b = document.createElement("button");
+    b.className = "item menue"; b.textContent = m.name;
+    b.onclick = () => m.tat(b);
+    ringM.append(b);
+  });
+  produkte.forEach((p) => {
+    const b = document.createElement("button");
+    b.className = "item produkt"; b.textContent = p.name;
+    b.onclick = () => oeffne(p, b);
+    ringP.append(b);
+  });
+}
+
+function lege(ring, grad, radius) {
+  const items = [...ring.children], n = items.length;
+  items.forEach((el, i) => {
+    const a = ((360 / n) * i + grad) * Math.PI / 180 - Math.PI / 2;
+    // Position auf dem Kreis, Beschriftung bleibt aufrecht
+    el.style.left = Math.cos(a) * radius + "px";
+    el.style.top = Math.sin(a) * radius + "px";
+  });
+}
+
+function oeffne(p, el) {
+  document.querySelectorAll(".produkt.aktiv").forEach((e) => e.classList.remove("aktiv"));
+  el.classList.add("aktiv");
+  const preis = typeof p.preis === "number" ? `<p>Preis: ${p.preis.toFixed(2).replace(".", ",")} €</p>` : "";
+  const echt = /^https?:\/\//i.test(p.link || "");
+  karte.innerHTML = `<button class="zu" aria-label="Schließen">×</button><h2></h2><p class="b"></p><p class="z"></p>${preis}`;
+  karte.querySelector("h2").textContent = p.name;
+  karte.querySelector(".b").textContent = p.beschreibung;
+  karte.querySelector(".z").textContent = "Für: " + p.zielgruppe;
+  if (echt) {
+    const a = document.createElement("a");
+    a.href = p.link; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Jetzt kaufen";
+    karte.append(a);
+  } else {
+    const hinweis = document.createElement("p"); hinweis.textContent = "Kauflink folgt bald."; karte.append(hinweis);
+  }
+  karte.querySelector(".zu").onclick = schliesse;
+  karte.classList.add("offen");
+}
+function schliesse() {
+  karte.classList.remove("offen");
+  document.querySelectorAll(".produkt.aktiv").forEach((e) => e.classList.remove("aktiv"));
+}
+
+function zeigeRing(an) { ringP.classList.toggle("aus", !an); if (!an) schliesse(); }
+function umschalten(an = !sichtbar) {
+  sichtbar = an;
+  ringM.classList.toggle("aus", !an);
+  ringP.classList.toggle("aus", !an);
+  mitte.setAttribute("aria-expanded", String(an));
+  mitte.textContent = an ? "Menü" : "Öffnen";
+  if (!an) schliesse();
+}
+mitte.onclick = () => umschalten();
+
+// Drehen per Ziehen: Winkel zwischen Mauszeiger und Mittelpunkt
+let zieht = null;
+const mittelpunkt = () => ({ x: innerWidth / 2, y: innerHeight / 2 });
+const winkelAn = (e) => { const c = mittelpunkt(); return Math.atan2(e.clientY - c.y, e.clientX - c.x) * 180 / Math.PI; };
+const welcherRing = (e) => { const c = mittelpunkt(), d = Math.hypot(e.clientX - c.x, e.clientY - c.y), { rm, rp } = masse(); return d < (rm + rp) / 2 ? "m" : "p"; };
+addEventListener("pointerdown", (e) => {
+  if (!sichtbar || e.target.closest("#karte") || e.target === mitte) return;
+  zieht = { ring: welcherRing(e), start: winkelAn(e), basis: null, bewegt: false };
+  zieht.basis = ziel[zieht.ring];
+});
+addEventListener("pointermove", (e) => {
+  if (!zieht) return;
+  const d = winkelAn(e) - zieht.start;
+  if (Math.abs(d) > 2) zieht.bewegt = true;
+  ziel[zieht.ring] = zieht.basis + d;
+  winkel[zieht.ring] = ziel[zieht.ring];
+});
+addEventListener("pointerup", () => { setTimeout(() => (zieht = null), 0); });
+addEventListener("click", (e) => { if (zieht?.bewegt) { e.stopPropagation(); e.preventDefault(); } }, true);
+addEventListener("wheel", (e) => { if (sichtbar) ziel[welcherRing(e)] += Math.sign(e.deltaY) * 15; }, { passive: true });
+addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") ziel.p += 20;
+  if (e.key === "ArrowLeft") ziel.p -= 20;
+  if (e.key === "Escape") schliesse();
+});
+
+function takt() {
+  if (auto && !zieht) ziel.p += 0.25;
+  for (const k of ["m", "p"]) winkel[k] += (ziel[k] - winkel[k]) * (zieht ? 1 : 0.12);
+  const { rm, rp } = masse();
+  lege(ringM, -winkel.m, rm);   // Menü dreht gegenläufig
+  lege(ringP, winkel.p, rp);
+  requestAnimationFrame(takt);
+}
+
+addEventListener("resize", baue);
+fetch("/api/produkte").then((r) => r.json()).then((d) => { produkte = Array.isArray(d) ? d : []; })
+  .catch(() => { produkte = []; })
+  .finally(() => { baue(); takt(); });
+</script>
+</body>
+</html>
