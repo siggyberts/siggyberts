@@ -20,6 +20,11 @@ async function laden() {
   throw letzterFehler;
 }
 
+// Längenregel: Basiswerte, skaliert mit LAENGE_PROZENT (z. B. 30 = +30 %, 0 = Basiswert, -20 = kürzer).
+const PROZENT = Math.min(300, Math.max(-50, Number(process.env.LAENGE_PROZENT ?? 30) || 0));
+const grenze = (basis) => Math.round(basis * (1 + PROZENT / 100));
+const MAX = { name: grenze(80), beschreibung: grenze(500), zielgruppe: grenze(200), link: grenze(300) };
+
 const text = (obj) => ({ content: [{ type: "text", text: JSON.stringify(obj, null, 2) }] });
 const fehler = (msg) => ({ isError: true, content: [{ type: "text", text: msg }] });
 
@@ -67,12 +72,12 @@ export function baueServer() {
       description:
         "Legt ein neues Produkt an. Startet immer mit status 'nicht_verkaufen' und muss von Siggy freigegeben werden. Funktioniert nur, wenn der Server schreiben darf (nicht auf Vercel).",
       inputSchema: {
-        id: z.string().regex(/^[a-z0-9-]+$/).describe("Kurze id, nur Kleinbuchstaben, Zahlen, Bindestrich"),
-        name: z.string(),
-        beschreibung: z.string(),
-        zielgruppe: z.string(),
-        preis: z.number().nullable().optional(),
-        link: z.string().optional().describe("Verkaufslink, z.B. Amazon"),
+        id: z.string().regex(/^[a-z0-9-]+$/).describe("Kurze, eindeutige id, nur Kleinbuchstaben, Zahlen und Bindestrich, z.B. 'buchbuendel'"),
+        name: z.string().min(1).max(MAX.name).describe(`Name des Produkts, höchstens ${MAX.name} Zeichen`),
+        beschreibung: z.string().min(1).max(MAX.beschreibung).describe(`Was das Produkt ist und bietet, höchstens ${MAX.beschreibung} Zeichen`),
+        zielgruppe: z.string().min(1).max(MAX.zielgruppe).describe(`Für wen das Produkt gedacht ist, höchstens ${MAX.zielgruppe} Zeichen`),
+        preis: z.number().nullable().optional().describe("Preis in Euro als Zahl, oder null/weglassen, wenn noch offen"),
+        link: z.string().max(MAX.link).optional().describe(`Verkaufslink, z.B. Amazon, höchstens ${MAX.link} Zeichen`),
       },
     },
     async ({ id, name, beschreibung, zielgruppe, preis, link }) => {
