@@ -1,6 +1,7 @@
 {
   "rewrites": [{ "source": "/mcp", "destination": "/api/mcp" }],
   "functions": {
-    "api/mcp.mjs": { "includeFiles": "{products.json,core.mjs}" }
+    "api/mcp.mjs": { "includeFiles": "{products.json,core.mjs}" },
+    "api/produkte.mjs": { "includeFiles": "products.json" }
   }
 }

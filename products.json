@@ -5,6 +5,7 @@
     "beschreibung": "Malbuch-Bündel rund um Peter Pencil.",
     "zielgruppe": "Kinder und Familien",
     "preis": null,
+    "waehrung": "EUR",
     "link": "TODO: Amazon-Link eintragen",
     "status": "verkaufen"
   },
@@ -14,6 +15,7 @@
     "beschreibung": "Set aus Wohn-Accessoires für alleinlebende Männer.",
     "zielgruppe": "Alleinlebende Männer, Gaming-Szene",
     "preis": null,
+    "waehrung": "EUR",
     "link": "TODO: Shop-Link eintragen",
     "status": "verkaufen"
   },
@@ -23,6 +25,7 @@
     "beschreibung": "Likör nach dem Spezi-Prinzip, noch in Entwicklung.",
     "zielgruppe": "Erwachsene",
     "preis": null,
+    "waehrung": "EUR",
     "link": "",
     "status": "nicht_verkaufen"
   }
