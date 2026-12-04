@@ -4,6 +4,7 @@ type Product = {
   beschreibung: string
   zielgruppe: string
   preis: number | null
+  waehrung?: string
   link: string
   status: string
 }
@@ -47,7 +48,9 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
         <div className="product-card__bottom">
           <span className="product-card__price">
-            {product.preis == null ? "Preis auf Anfrage" : `${product.preis.toFixed(2)} €`}
+            {product.preis == null
+              ? "Preis auf Anfrage"
+              : new Intl.NumberFormat("de-CH", { style: "currency", currency: product.waehrung ?? "CHF" }).format(product.preis)}
           </span>
           <span className="product-card__arrow" aria-hidden="true">
             ↗
