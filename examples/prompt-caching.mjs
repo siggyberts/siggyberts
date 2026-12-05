@@ -14,18 +14,26 @@ const system =
   Array.from({ length: 40 }, (_, i) => `--- copy ${i + 1} ---\n${catalog}`).join("\n");
 
 async function ask(question) {
-  const response = await client.messages.create({
+  // Beta endpoint so the server-side refusal fallback can be enabled: if a safety
+  // classifier declines the request, the API re-runs it on a fallback model.
+  const response = await client.beta.messages.create({
     model: MODEL,
     max_tokens: 1024,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
     output_config: { effort: "low" },
     cache_control: { type: "ephemeral" }, // auto-caches the last cacheable block
     system,
     messages: [{ role: "user", content: question }],
   });
 
+  // Always check stop_reason before reading content.
   if (response.stop_reason === "refusal") {
-    console.log("Refused:", response.stop_details?.category);
+    console.log("Refused (whole fallback chain):", response.stop_details?.category);
     return;
+  }
+  if (response.content.some((b) => b.type === "fallback")) {
+    console.log(`(fallback model served this answer: ${response.model})`);
   }
   const text = response.content.find((b) => b.type === "text")?.text ?? "";
   const u = response.usage;
