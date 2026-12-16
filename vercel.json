@@ -1,7 +1,17 @@
 {
-  "rewrites": [{ "source": "/mcp", "destination": "/api/mcp" }],
+  "framework": "nextjs",
+  "rewrites": [
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    }
+  ],
   "functions": {
-    "api/mcp.mjs": { "includeFiles": "{products.json,core.mjs}" },
-    "api/produkte.mjs": { "includeFiles": "products.json" }
+    "api/mcp.mjs": {
+      "includeFiles": "{products.json,core.mjs}"
+    },
+    "api/produkte.mjs": {
+      "includeFiles": "products.json"
+    }
   }
 }

@@ -4,9 +4,9 @@
     "name": "Peter-Pencil-Buchbündel",
     "beschreibung": "Malbuch-Bündel rund um Peter Pencil.",
     "zielgruppe": "Kinder und Familien",
-    "preis": null,
-    "waehrung": "EUR",
-    "link": "TODO: Amazon-Link eintragen",
+    "preis": 14.9,
+    "waehrung": "CHF",
+    "link": "https://www.amazon.de/dp/B0HMWC3KFW",
     "status": "verkaufen"
   },
   {
@@ -14,8 +14,8 @@
     "name": "Living Set (Ledig-Home-Starter-Kit)",
     "beschreibung": "Set aus Wohn-Accessoires für alleinlebende Männer.",
     "zielgruppe": "Alleinlebende Männer, Gaming-Szene",
-    "preis": null,
-    "waehrung": "EUR",
+    "preis": 149,
+    "waehrung": "CHF",
     "link": "TODO: Shop-Link eintragen",
     "status": "verkaufen"
   },
@@ -25,7 +25,7 @@
     "beschreibung": "Likör nach dem Spezi-Prinzip, noch in Entwicklung.",
     "zielgruppe": "Erwachsene",
     "preis": null,
-    "waehrung": "EUR",
+    "waehrung": "CHF",
     "link": "",
     "status": "nicht_verkaufen"
   }
