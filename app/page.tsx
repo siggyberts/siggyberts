@@ -12,6 +12,7 @@ export default function HomePage() {
         </a>
         <nav className="site-nav" aria-label="Hauptnavigation">
           <a href="#sortiment">Sortiment</a>
+          <a href="/ring">Ringmenü</a>
           <a href="#kontakt">MCP-Server</a>
         </nav>
         <span className="header-index">PRODUKTKATALOG · 2026</span>

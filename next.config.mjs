@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async rewrites() {
+    return [{ source: "/ring", destination: "/ring.html" }]
+  },
   async headers() {
     return [
       {
